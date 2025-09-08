@@ -3,11 +3,25 @@
 import React, { useState, useMemo } from 'react';
 import { Lead, Stage } from '../../types';
 import LeadDetailsModal from '../leads/LeadDetailsModal';
+import styles from './LeadCard.module.css';
 
 interface LeadCardProps {
   lead: Lead;
   stage: Stage;
   handleDragEnd: (e: React.DragEvent<HTMLDivElement>) => void;
+}
+
+// --- FUNCIONES AUXILIARES ---
+function getBadgeClass(days: number) {
+  if (days <= 3) return styles.badge + ' ' + styles['badge--ok'];
+  if (days <= 7) return styles.badge + ' ' + styles['badge--warn'];
+  return styles.badge + ' ' + styles['badge--danger'];
+}
+
+function formatDate(dateStr?: string) {
+  if (!dateStr) return 'N/A';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString();
 }
 
 const LeadCard: React.FC<LeadCardProps> = ({ lead, stage, handleDragEnd }) => {
@@ -35,6 +49,12 @@ const LeadCard: React.FC<LeadCardProps> = ({ lead, stage, handleDragEnd }) => {
     const timeDiff = new Date().getTime() - new Date(referenceDate).getTime();
     return Math.floor(timeDiff / (1000 * 60 * 60 * 24));
   }, [lead.lastUpdate, lead.createdAt]);
+
+  // --- NUEVO: Encuentra la entrada de etapa actual ---
+  const stageEntry = useMemo(() => {
+    if (!lead.statusHistory || lead.statusHistory.length === 0) return undefined;
+    return lead.statusHistory.find(h => h.status === stage.name);
+  }, [lead.statusHistory, stage.name]);
 
   const getTimeBadge = () => {
     let badgeColorClass = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
@@ -86,6 +106,25 @@ const LeadCard: React.FC<LeadCardProps> = ({ lead, stage, handleDragEnd }) => {
           <div className="flex items-center">
             {stage.type !== 'lost' && getTimeBadge()}
           </div>
+        </div>
+
+        <div className="flex gap-2 mt-2">
+          <span className={getBadgeClass(daysSinceLastUpdate)}>
+            <span className={styles.tooltip}>
+              Actualización: {daysSinceLastUpdate} días
+              <span className={styles.tooltiptext}>
+                Última actualización: {formatDate(lead.lastUpdate)}
+              </span>
+            </span>
+          </span>
+          <span className={getBadgeClass(daysInCurrentStage)}>
+            <span className={styles.tooltip}>
+              En etapa: {daysInCurrentStage} días
+              <span className={styles.tooltiptext}>
+                Entró en etapa: {stageEntry ? formatDate(stageEntry.date) : 'N/A'}
+              </span>
+            </span>
+          </span>
         </div>
       </div>
       

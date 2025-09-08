@@ -6,7 +6,6 @@ import Modal from '../ui/Modal';
 import LeadForm from '../leads/LeadForm';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-// Importa todas tus páginas
 import Dashboard from '../dashboard/Dashboard';
 import Pipeline from '../pipeline/Pipeline';
 import Users from '../../pages/Users';
@@ -21,7 +20,7 @@ import { USER_ROLES } from '../../types';
 const MainLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const [isNewLeadModalOpen, setIsNewLeadModalOpen] = useState(false);
-  const [isSidebarOpen, setSidebarOpen] = useState(false); // Estado para el menú móvil
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <>
@@ -32,7 +31,7 @@ const MainLayout: React.FC = () => {
             userName={user?.name} 
             onLogout={logout}
             onNewLeadClick={() => setIsNewLeadModalOpen(true)}
-            onMenuClick={() => setSidebarOpen(true)} // Función para abrir el menú
+            onMenuClick={() => setSidebarOpen(true)}
           />
           <main className="flex-grow p-4 md:p-8 overflow-y-auto">
             <Routes>
